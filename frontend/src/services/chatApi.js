@@ -1,6 +1,9 @@
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"
-).replace(/\/+$/, "");
+const defaultApiBaseUrl = import.meta.env.DEV
+  ? "http://localhost:8000"
+  : "https://smartquery-production-33efae80.up.railway.app";
+
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || defaultApiBaseUrl)
+  .replace(/\/+$/, "");
 
 // Matches backend/api.py: POST /api/chat with { query }.
 export async function sendQuery(query) {
