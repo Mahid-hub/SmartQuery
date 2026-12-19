@@ -1,6 +1,1 @@
-fastapi
-uvicorn[standard]
-qdrant-client
-sentence-transformers
-python-dotenv
-groq
+-r requirements.txt

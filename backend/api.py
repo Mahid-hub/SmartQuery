@@ -18,7 +18,10 @@ from src.generator import generate_model_answer  # noqa: E402
 from src.qa_cache import find_cached_answer, save_answer  # noqa: E402
 
 app = FastAPI(title="SmartQuery API")
-allowed_origins = os.getenv("FRONTEND_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+allowed_origins = os.getenv(
+    "FRONTEND_ORIGINS",
+    "http://localhost:5173,http://127.0.0.1:5173,https://smartquiery.netlify.app",
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in allowed_origins.split(",") if origin.strip()],
