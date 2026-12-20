@@ -1,11 +1,7 @@
-"""Semantic Q&A cache backed by a dedicated Qdrant collection."""
-
 import os
 import re
 import uuid
-
 from qdrant_client.models import Distance, PointStruct, VectorParams
-
 from .embeddings import embed_text
 from .qdrant_db import get_client
 
@@ -19,16 +15,13 @@ PHRASES = {
     "vector db": ("vector database", "vectordatabase", "vectordb", "vector-database", "vector-db"),
 }
 
-
 def _canonical_query(query):
     query = " ".join(query.casefold().split()).removesuffix("?").strip()
     query = re.sub(r"\bretrieval[\s\-‐‑‒–—]+augmented[\s\-‐‑‒–—]+generation\b", "rag", query)
     return re.sub(r"\bvector[\s_\-‐‑‒–—]*(?:database|db)\b", "vector db", query)
 
-
 def _point_id(query):
     return str(uuid.uuid5(uuid.NAMESPACE_URL, query))
-
 
 def _lookup_ids(query):
     canonical = _canonical_query(query)
@@ -43,10 +36,8 @@ def _lookup_ids(query):
     variants.update(variant + "?" for variant in tuple(variants) if not variant.endswith("?"))
     return [_point_id(canonical), *(_point_id(v) for v in sorted(variants) if v != canonical)]
 
-
 def _collection_name():
     return os.getenv(CACHE_COLLECTION_ENV, DEFAULT_CACHE_COLLECTION)
-
 
 def _ensure_collection(client, name):
     if not client.collection_exists(collection_name=name):
@@ -55,11 +46,9 @@ def _ensure_collection(client, name):
             vectors_config=VectorParams(size=VECTOR_SIZE, distance=Distance.COSINE),
         )
 
-
 def _embedding_vector(query):
     embedding = embed_text(query)
     return embedding.tolist() if hasattr(embedding, "tolist") else embedding
-
 
 def find_cached_answer(query):
     client = get_client()
@@ -89,7 +78,6 @@ def find_cached_answer(query):
     if point.score < threshold:
         return None
     return {"answer": point.payload["answer"], "score": point.score}
-
 
 def save_answer(query, answer):
     client = get_client()
